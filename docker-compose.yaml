@@ -1,0 +1,38 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: rabbitmq
+    restart: always
+    environment:
+      # Логин и пароль для входа в панель управления и подключения
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      # Порт для управления (веб-морда)
+      - "15672:15672"
+      # Порт для подключения приложений (AMQP)
+      - "5672:5672"
+    networks:
+      - support-system
+    volumes:
+      # Чтобы очереди и настройки не пропадали после перезагрузки контейнера
+      - rabbitmq_data:/var/lib/rabbitmq
+  nginx-gateway:
+    restart: always
+    image: nginx:latest
+    container_name: nginx-gateway
+    ports:
+      - "8003:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - support-system
+
+networks:
+  support-system:
+    driver: bridge
+    # external: true
+    name: support-system
+
+volumes:
+  rabbitmq_data:
